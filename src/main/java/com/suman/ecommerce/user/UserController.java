@@ -19,4 +19,10 @@ public class UserController {
     public UserResponse signup(@Valid @RequestBody SignupRequest request) {
         return service.signup(request); // @Valid runs the validation
     }
+
+    @PostMapping("/login")
+    public UserResponse login(@Valid @RequestBody LoginRequest request) {
+    return service.login(request);
+    }
 }
+

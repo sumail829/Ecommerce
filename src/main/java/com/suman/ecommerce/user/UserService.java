@@ -27,4 +27,13 @@ public class UserService {
 
         return new UserResponse(user.getId(), user.getName(), user.getEmail());
     }
+    
+    public UserResponse login(LoginRequest request) {
+    User user = repository.findByEmail(request.email().toLowerCase())
+        .filter(u -> encoder.matches(request.password(), u.getPasswordHash()))
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED, "Wrong email or password"));
+
+    return new UserResponse(user.getId(), user.getName(), user.getEmail());
+}
 }
