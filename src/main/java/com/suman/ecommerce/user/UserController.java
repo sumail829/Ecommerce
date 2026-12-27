@@ -26,6 +26,16 @@ public class UserController {
         return service.login(request);
     }
 
+    @PostMapping("/verify")
+    public void verify(@Valid @RequestBody VerifyRequest request) {
+        service.verify(request);
+    }
+
+    @PostMapping("/resend-otp")
+    public void resend(@Valid @RequestBody ResendRequest request) {
+        service.resend(request);
+    }
+
     @GetMapping("/me")
     public UserResponse view(@AuthenticationPrincipal Jwt jwt) {
         return service.view(Long.valueOf(jwt.getSubject()));

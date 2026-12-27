@@ -1,5 +1,7 @@
 package com.suman.ecommerce.user;
 
+import java.time.Instant;
+import java.time.Duration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -10,29 +12,57 @@ public class UserService {
     private final UserRepository repository;
     private final TokenService tokens;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    private final OtpService otpService;
 
-    public UserService(UserRepository repository, TokenService tokens) {
+    public UserService(UserRepository repository, TokenService tokens,OtpService otpService) {
         this.repository = repository;
         this.tokens = tokens;
+        this.otpService=otpService;
     }
 
     public UserResponse signup(SignupRequest request) {
-        String email = request.email().toLowerCase();
-        if (repository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
-        }
-        User user = repository.save(
-            new User(request.name(), email, encoder.encode(request.password())));
-        return toResponse(user);
+    String email = request.email().toLowerCase();
+    if (repository.existsByEmail(email)) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
     }
+    User user = repository.save(
+        new User(request.name(), email, encoder.encode(request.password())));
+    otpService.send(user);
+    return toResponse(user);
+}
 
-    public LoginResponse login(LoginRequest request) {
-        User user = repository.findByEmail(request.email().toLowerCase())
-            .filter(u -> encoder.matches(request.password(), u.getPasswordHash()))
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED, "Wrong email or password"));
-        return new LoginResponse(tokens.createToken(user));
+public LoginResponse login(LoginRequest request) {
+    User user = repository.findByEmail(request.email().toLowerCase())
+        .filter(u -> u.getPasswordHash() != null
+            && encoder.matches(request.password(), u.getPasswordHash()))
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED, "Wrong email or password"));
+    if (!user.isVerified()) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verify your email first");
     }
+    return new LoginResponse(tokens.createToken(user));
+}
+
+public void verify(VerifyRequest request) {
+    otpService.verify(findUnverified(request.email()), request.otp());
+}
+
+public void resend(ResendRequest request) {
+    User user = findUnverified(request.email());
+    // a new code is valid for 10 minutes, so more than 9 left means it was just sent
+    if (user.getOtpExpiresAt() != null
+            && user.getOtpExpiresAt().isAfter(Instant.now().plus(Duration.ofMinutes(9)))) {
+        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Wait a minute");
+    }
+    otpService.send(user);
+}
+
+private User findUnverified(String email) {
+    return repository.findByEmail(email.toLowerCase())
+        .filter(u -> !u.isVerified())
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "Nothing to verify for this email"));
+}
 
     public UserResponse view(Long id) {
         return toResponse(findUser(id));

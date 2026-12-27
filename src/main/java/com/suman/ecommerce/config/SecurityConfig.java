@@ -23,7 +23,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/users/signup", "/users/login",
-                        "/actuator/health", "/products", "/error").permitAll()
+                        "/actuator/health", "/products", "/error","/users/verify","/users/resend-otp").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
             .build();
