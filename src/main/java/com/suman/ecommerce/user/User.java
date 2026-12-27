@@ -23,6 +23,9 @@ public class User{
         this.email = email;
         this.passwordHash = passwordHash;
     }
+    public void changeName(String name) { 
+        this.name = name;
+     }
 
     public Long getId() {
          return id; 
@@ -36,4 +39,5 @@ public class User{
     public String getPasswordHash() { 
         return passwordHash; 
     }
+
 }
