@@ -43,6 +43,19 @@ public LoginResponse login(LoginRequest request) {
     return new LoginResponse(tokens.createToken(user));
 }
 
+//google login
+public String googleLogin(String email, String name) {
+    User user = repository.findByEmail(email.toLowerCase())
+        .orElseGet(() -> new User(name, email.toLowerCase(), null));
+    if (!user.isVerified()) {
+        user.removePassword(); // someone else may have signed up with this email
+        user.verify();
+    }
+    return tokens.createToken(repository.save(user));
+}
+
+
+
 public void verify(VerifyRequest request) {
     otpService.verify(findUnverified(request.email()), request.otp());
 }
