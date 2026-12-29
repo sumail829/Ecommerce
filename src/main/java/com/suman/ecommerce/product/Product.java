@@ -24,4 +24,14 @@ public class Product {
     public String getName() { return name; }
     public BigDecimal getPrice() { return price; }
     public int getStock() { return stock; }
-}
+
+    public void reduceStock(int quantity) {
+        if (quantity<=0) {
+    throw new IllegalArgumentException("Quantity must be at least 1");
+    }
+    if(stock<quantity){
+        throw new IllegalStateException("Not enough stock");
+         }
+    stock=stock-quantity;
+    }
+}   

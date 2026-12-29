@@ -22,4 +22,11 @@ public class ErrorHandler {
     public ResponseEntity<Map<String, String>> status(ResponseStatusException e) {
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("error", e.getReason()));
     }
+
+    @ExceptionHandler({IllegalStateException.class,
+        org.springframework.orm.ObjectOptimisticLockingFailureException.class})
+        public ResponseEntity<Map<String, String>> conflict(Exception e) {
+    return ResponseEntity.status(409).body(Map.of("error",
+        e instanceof IllegalStateException ? e.getMessage() : "Please try again"));
+}
 }

@@ -8,14 +8,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ProductController {
 
-    private final ProductRepository repository;          // 1. what type?
+    private final ProductRepository repository;         
 
     public ProductController(ProductRepository repository) {
-        this.repository = repository;            // 2. what do we store?
+        this.repository = repository;           
     }
 
     @GetMapping("/products")
     public List<Product> list() {
-        return repository.findAll();           // 3. which method gets all rows?
+        return repository.findAll();          
     }
 }
