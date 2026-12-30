@@ -55,4 +55,5 @@ public class Order {
     public Long getId() { return id; }
     public OrderStatus getStatus() { return status; }
     public BigDecimal getTotal() { return total; }
+    public Long getUserId() { return userId; }
 }

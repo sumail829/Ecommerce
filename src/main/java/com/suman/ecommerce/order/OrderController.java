@@ -19,12 +19,21 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse place(@AuthenticationPrincipal Jwt jwt,
-                               @Valid @RequestBody OrderRequest request) {
+            @Valid @RequestBody OrderRequest request) {
         return service.place(Long.valueOf(jwt.getSubject()), request);
+    }
+
+    @PostMapping("/{id}/pay")
+    public com.suman.ecommerce.payment.PaymentClient.PaymentResult pay(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id,
+            @RequestHeader("Idempotency-Key") String key) {
+        return service.pay(Long.valueOf(jwt.getSubject()), id, key);
     }
 
     @GetMapping
     public List<OrderResponse> list(@AuthenticationPrincipal Jwt jwt) {
         return service.list(Long.valueOf(jwt.getSubject()));
     }
+
 }
